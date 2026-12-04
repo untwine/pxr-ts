@@ -183,6 +183,11 @@ VerifySpline(std::ostream& out,
     return true;
 }
 
+#if defined(_MSC_VER)
+// MSVC 19.52 miscompiles the closest-point search in VerifySamples.
+#pragma optimize("", off)
+#endif
+
 // Verify that every polyline produced is near the spline.
 //
 // For each polyline, verify that the points at each 1/4 of the polyline
@@ -386,6 +391,10 @@ static bool VerifySamples(std::ostream& out,
 
     return true;
 }
+
+#if defined(_MSC_VER)
+#pragma optimize("", on)
+#endif
 
 static
 bool
