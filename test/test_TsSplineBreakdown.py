@@ -304,6 +304,25 @@ class TsTest_Breakdown(unittest.TestCase):
                              msg=(f'Span [{span[0]}..{span[1]}] should have'
                                   'changes but does not.'))
         
+    def test_ZeroWidthTangents(self):
+        """
+        Test that Breakdown of a segment with zero-width tangents never leaves a
+        negative tangent width behind due to rounding.
+        """
+        for length in range(1, 31):
+            for i in range(1, 100):
+                time = length * i / 100
+                spline = self.GenSpline([Knot(0, 0.0, 'c'),
+                                         Knot(length, 1.0, 'c')])
+                spline.Breakdown(time)
+                for knot in spline.GetKnots().values():
+                    self.assertGreaterEqual(
+                        knot.GetPreTanWidth(), 0.0,
+                        msg=f'Breakdown({time}) of [0, {length}]')
+                    self.assertGreaterEqual(
+                        knot.GetPostTanWidth(), 0.0,
+                        msg=f'Breakdown({time}) of [0, {length}]')
+
 if __name__ == "__main__":
 
     # 'buffer' means that all stdout will be captured and swallowed, unless
