@@ -1814,6 +1814,14 @@ _BreakdownBezier(
             return result;
         };
 
+    // Rounding can push a zero-length tangent slightly backward; make it zero.
+    for (GfVec2d* tangent : {&prevDataPostTan, &knotDataPreTan,
+                             &knotDataPostTan, &nextDataPreTan}) {
+        if ((*tangent)[0] < 0) {
+            *tangent = GfVec2d(0.0);
+        }
+    }
+
     // Convert our tangent vectors into (width, slope) tuples
     prevDataPostTan = _ConvertTangent(prevDataPostTan);
     knotDataPreTan = _ConvertTangent(knotDataPreTan);
